@@ -1,0 +1,7 @@
+{
+  "name": "gpu",
+  "model": {"block_size": 256, "n_layer": 6, "n_head": 6, "n_embd": 384, "dropout": 0.2},
+  "train": {"batch_size": 64, "max_iters": 5000, "learning_rate": 0.001, "min_lr": 0.0001,
+            "warmup_iters": 200, "eval_interval": 250, "eval_iters": 50,
+            "sample_interval": 500, "sample_tokens": 400}
+}
