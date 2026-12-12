@@ -56,8 +56,14 @@ class TrainConfig:
     seed: int = 1337
 
     def __post_init__(self) -> None:
-        if self.batch_size <= 0 or self.max_iters <= 0:
-            raise ValueError("batch_size and max_iters must be positive")
+        positive = ("batch_size", "max_iters", "eval_interval", "eval_iters", "sample_interval")
+        for name in positive:
+            if getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be positive")
+        if self.warmup_iters < 0:
+            raise ValueError("warmup_iters must not be negative")
+        if self.sample_interval % self.eval_interval:
+            raise ValueError("sample_interval must be a multiple of eval_interval")
         if not 0.0 < self.val_fraction < 1.0:
             raise ValueError("val_fraction must be in (0, 1)")
         if self.min_lr > self.learning_rate:

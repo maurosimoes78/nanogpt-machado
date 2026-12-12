@@ -33,6 +33,14 @@ def test_invalid_model_config(kwargs):
         ModelConfig(**kwargs)
 
 
+@pytest.mark.parametrize(
+    "kwargs", [{"eval_interval": 0}, {"warmup_iters": -1}, {"sample_interval": 30}]
+)
+def test_invalid_train_config(kwargs):
+    with pytest.raises(ValueError):
+        TrainConfig(**kwargs)
+
+
 def test_round_trip_through_dict():
     config = ConfigFactory.from_preset("gpu")
     assert ConfigFactory.from_dict(config.to_dict()) == config
