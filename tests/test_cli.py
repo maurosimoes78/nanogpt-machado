@@ -1,6 +1,7 @@
 import json
 
 import pytest
+import torch
 
 from nanogpt_machado.checkpoint import load_checkpoint
 from nanogpt_machado.cli import main
@@ -34,6 +35,9 @@ def test_train_sample_and_report_end_to_end(tmp_path, text, capsys):
 
     ckpt = load_checkpoint(run / "ckpt.pt")
     assert ckpt.val_loss == pytest.approx(summary["best_val_loss"], abs=1e-3)
+    probe = torch.tensor([ckpt.tokenizer.encode("Uma noite")])
+    reloaded = load_checkpoint(run / "ckpt.pt")
+    assert torch.equal(ckpt.model(probe)[0], reloaded.model(probe)[0])
 
     capsys.readouterr()
     assert (

@@ -5,6 +5,9 @@ from nanogpt_machado.config import ConfigFactory
 from nanogpt_machado.data import CharTokenizer, TokenSplits
 from nanogpt_machado.model import GPT, ModelFactory
 
+# The models under test are tiny; extra intra-op threads only add contention on busy hosts.
+torch.set_num_threads(2)
+
 TEXT = (
     "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central "
     "um rapaz aqui do bairro, que eu conheço de vista e de chapéu.\n"
@@ -33,5 +36,4 @@ def splits(tokenizer, tiny_config) -> TokenSplits:
 
 @pytest.fixture
 def model(tokenizer, tiny_config) -> GPT:
-    torch.set_num_threads(1)
     return ModelFactory.create(tiny_config.model.with_vocab(tokenizer.vocab_size), seed=0)

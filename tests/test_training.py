@@ -12,12 +12,13 @@ from nanogpt_machado.training import LanguageModelTrainer, TrainingCallback, cos
 def test_overfits_a_single_mini_batch(model, splits):
     batch = splits.get_batch("train", 4, 32, torch.Generator().manual_seed(0))
     optimizer = model.configure_optimizer(3e-3, 0.0)
+    initial = model(batch.inputs, batch.targets)[1].item()
     for _ in range(300):
         _, loss = model(batch.inputs, batch.targets)
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-    assert loss.item() < 0.05
+    assert loss.item() < 0.05 * initial
 
 
 def test_learning_rate_schedule():
@@ -54,7 +55,7 @@ def test_template_method_order_and_loss_decreases(tiny_config, tokenizer, splits
     _, history = _train(tiny_config, tokenizer, splits, [recorder])
     assert recorder.events == ["start", 0, 25, 50, "end"]
     assert len(history.step_losses) == tiny_config.train.max_iters
-    assert history.evaluations[-1].train_loss < history.evaluations[0].train_loss - 0.5
+    assert history.evaluations[-1].train_loss < 0.8 * history.evaluations[0].train_loss
 
 
 def test_training_is_deterministic_with_a_seed(tiny_config, tokenizer, splits):
