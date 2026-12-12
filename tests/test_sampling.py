@@ -22,6 +22,12 @@ def test_top_k_never_leaves_the_top_k():
     assert set(picks.flatten().tolist()) == {0, 1}
 
 
+def test_top_k_keeps_exactly_k_tokens_on_ties():
+    logits = torch.zeros((300, 6))
+    picks = TopKSampling(k=2).next_token(logits, torch.Generator().manual_seed(0))
+    assert len(set(picks.flatten().tolist())) == 2
+
+
 def test_low_temperature_approaches_greedy():
     logits = torch.tensor([[1.0, 2.0, 1.5]]).repeat(200, 1)
     gen = torch.Generator().manual_seed(0)

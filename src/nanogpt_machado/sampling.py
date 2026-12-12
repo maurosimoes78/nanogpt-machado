@@ -54,8 +54,9 @@ class TopKSampling(TemperatureSampling):
 
     def filter_logits(self, logits: Tensor) -> Tensor:
         k = min(self.k, logits.size(-1))
-        kth_value = torch.topk(logits, k, dim=-1).values[..., -1:]
-        return logits.masked_fill(logits < kth_value, float("-inf"))
+        top = torch.topk(logits, k, dim=-1)
+        filtered = torch.full_like(logits, float("-inf"))
+        return filtered.scatter(-1, top.indices, top.values)
 
 
 def make_strategy(temperature: float, top_k: int | None) -> SamplingStrategy:
